@@ -66,7 +66,7 @@ class Relevanssi_Live_Search_Form extends Relevanssi_Live_Search {
 	 * @return int The search form counter.
 	 */
 	public function get_form_number() {
-		$this->form_counter++;
+		++$this->form_counter;
 		return $this->form_counter;
 	}
 
