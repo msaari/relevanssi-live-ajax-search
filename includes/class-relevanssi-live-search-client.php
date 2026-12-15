@@ -93,12 +93,92 @@ class Relevanssi_Live_Search_Client extends Relevanssi_Live_Search {
 
 		$query = sanitize_text_field( stripslashes( $_REQUEST['rlvquery'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 
-		$args      = $_REQUEST; // phpcs:ignore WordPress.Security.NonceVerification
-		$args['s'] = $query;
+		$args = $_REQUEST; // phpcs:ignore WordPress.Security.NonceVerification
 
-		$args['posts_per_page'] = isset( $_REQUEST['posts_per_page'] ) // phpcs:ignore WordPress.Security.NonceVerification
-			? intval( $_REQUEST['posts_per_page'] ) // phpcs:ignore WordPress.Security.NonceVerification
+		$search_args      = array();
+		$search_args['s'] = $query;
+
+		$search_args['posts_per_page'] = isset( $args['posts_per_page'] )
+			? intval( $args['posts_per_page'] )
 			: $this->get_posts_per_page();
+
+		$default_allowlist = get_option( 'relevanssi_live_ajax_default_allowlist', '' );
+		if ( empty( $default_allowlist ) ) {
+			$default_allowlist = $this->populate_default_allowlist();
+		} else {
+			$default_allowlist = explode( ',', $default_allowlist );
+		}
+
+		$meta_field_allowlist = apply_filters( 'relevanssi_live_search_meta_field_allowlist', $default_allowlist );
+		if ( isset( $args['customfield_key'] ) ) {
+			if ( in_array( $args['customfield_key'], $meta_field_allowlist, true ) ) {
+				$search_args['customfield_key'] = $args['customfield_key'];
+				if ( isset( $args['customfield_value'] ) ) {
+					$search_args['customfield_value'] = $args['customfield_value'];
+				}
+				if ( isset( $args['customfield_compare'] ) ) {
+					$search_args['customfield_compare'] = $args['customfield_compare'];
+				}
+			}
+		}
+		if ( isset( $args['meta_key'] ) ) {
+			if ( in_array( $args['meta_key'], $meta_field_allowlist, true ) ) {
+				$search_args['meta_key']     = $args['meta_key'];
+				$search_args['meta_value']   = $args['meta_value'] ?? '';
+				$search_args['meta_compare'] = $args['meta_compare'] ?? '';
+			}
+		}
+
+		$passed_args = array(
+			'author'              => 'int',
+			'author_name'         => 'string',
+			'author__in'          => 'array_int',
+			'author__not_in'      => 'array_int',
+			'cat'                 => 'int',
+			'cats'                => 'int',
+			'category_name'       => 'string',
+			'category__and'       => 'array_int',
+			'category__in'        => 'array_int',
+			'category__not_in'    => 'array_int',
+			'tag'                 => 'string',
+			'tags'                => 'string',
+			'tag_id'              => 'int',
+			'tag__and'            => 'array_int',
+			'tag__in'             => 'array_int',
+			'tag__not_in'         => 'array_int',
+			'tag_slug__and'       => 'array_string',
+			'tag_slug__in'        => 'array_string',
+			's'                   => 'string',
+			'post_parent'         => 'int',
+			'post_parent__in'     => 'array_int',
+			'post_parent__not_in' => 'array_int',
+			'post_type'           => 'string|array',
+			'post_types'          => 'string|array',
+			'post_status'         => 'string|array',
+			'order'               => 'string|array',
+			'orderby'             => 'string|array',
+			'year'                => 'int',
+			'monthnum'            => 'int',
+			'w'                   => 'int',
+			'day'                 => 'int',
+			'hour'                => 'int',
+			'minute'              => 'int',
+			'second'              => 'int',
+			'm'                   => 'int',
+			'operator'            => 'string',
+		);
+
+		foreach ( $passed_args as $arg => $type ) {
+			if ( isset( $args[ $arg ] ) ) {
+				$value = $args[ $arg ];
+				if ( 'int' === $type ) {
+					$value = intval( $value );
+				} elseif ( 'array_int' === $type ) {
+					$value = array_map( 'intval', $value );
+				}
+				$search_args[ $arg ] = $value;
+			}
+		}
 
 		/**
 		 * Filters the search arguments.
@@ -106,11 +186,12 @@ class Relevanssi_Live_Search_Client extends Relevanssi_Live_Search {
 		 * The arguments are later passed to query_posts(), so whatever works
 		 * there is fine here.
 		 *
-		 * @param array $args The search arguments.
+		 * @param array $search_args The search arguments.
+		 * @param array $args        The original request arguments.
 		 */
-		$args = apply_filters( 'relevanssi_live_search_query_args', $args );
+		$search_args = apply_filters( 'relevanssi_live_search_query_args', $search_args, $args );
 
-		$this->show_results( $args );
+		$this->show_results( $search_args );
 
 		wp_die();
 	}
@@ -210,7 +291,7 @@ class Relevanssi_Live_Search_Client extends Relevanssi_Live_Search {
 	 *
 	 * @return array $args The cleaned up search arguments.
 	 */
-	public function clean_up_args( $args ) {
+	public function clean_up_args( $args ): array {
 		$args['post_status']    = 'publish';
 		$args['posts_per_page'] = $this->get_posts_per_page();
 
@@ -231,5 +312,26 @@ class Relevanssi_Live_Search_Client extends Relevanssi_Live_Search {
 		}
 
 		return $args;
+	}
+
+	/**
+	 * Fetches the names of visible custom fields in the wp_postmeta table.
+	 *
+	 * The list is then stored as a comma-separated string in the option
+	 * relevanssi_live_ajax_default_allowlist.
+	 *
+	 * @return array An array of field names.
+	 */
+	private function populate_default_allowlist(): array {
+		global $wpdb;
+		$meta_keys = $wpdb->get_col( "SELECT DISTINCT(meta_key) FROM $wpdb->postmeta" );
+		$allowlist = array_filter(
+			$meta_keys,
+			function ( $field ) {
+				return substr( $field, 0, 1 ) !== '_';
+			}
+		);
+		update_option( 'relevanssi_live_ajax_default_allowlist', implode( ',', $allowlist ), false );
+		return $allowlist;
 	}
 }
