@@ -97,6 +97,7 @@ This will make Relevanssi Live Ajax Search use a different method of fetching th
 * Major security update: This update stops a serious SQL injection attack that could be used to read any data from your database.
 * Changed behavior: Query parameters are no longer directly passed to the search, but are instead allowlisted. You can no longer use meta_query and date_query directly; those need to be set in code with the `relevanssi_live_search_query_args` hook.
 * Changed behavior: The `relevanssi_live_search_query_args` filter hook has a new second parameter which has the original, unfiltered query arguments.
+* Changed behavior: If Relevanssi is not used, post type parameter is restricted to public post types.
 * New feature: New filter hook `relevanssi_live_search_meta_field_allowlist` filters a list of custom field names that are allowed for filtering. To avoid breaking existing searches that use custom field filtering, the default allowlist includes all public custom fields available when the plugin first runs after the update. After that, you need to manually adjust the allowlist.
 
 = 2.6 =

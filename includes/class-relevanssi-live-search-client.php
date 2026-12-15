@@ -299,6 +299,23 @@ class Relevanssi_Live_Search_Client extends Relevanssi_Live_Search {
 		$args['post_status']    = 'publish';
 		$args['posts_per_page'] = $this->get_posts_per_page();
 
+		if ( isset( $args['post_type'] ) ) {
+			// Only allow public post types.
+			$allowed_post_types = get_post_types(
+				array(
+					'public' => true,
+				)
+			);
+			$post_types         = explode( ',', $args['post_type'] );
+			$ok_post_types      = array_filter(
+				$post_types,
+				function ( $value ) use ( $allowed_post_types ) {
+					return in_array( $value, $allowed_post_types, true );
+				}
+			);
+			$args['post_type']  = $ok_post_types;
+		}
+
 		if ( isset( $args['has_password'] ) ) {
 			unset( $args['has_password'] );
 		}
