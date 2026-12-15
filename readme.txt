@@ -3,7 +3,7 @@ Contributors: msaari
 Tags: search, live, ajax
 Requires at least: 4.9
 Tested up to: 7.0
-Stable tag: 2.6
+Stable tag: 2.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,14 @@ Relevanssi Live Ajax Search drops all SearchWP compatibility. You can use Search
 The widget has also been removed. It was unnecessary and outdated.
 
 Relevanssi Live Ajax Search can now take over the Gutenberg `core/search` search form.
+
+= Security features =
+
+Since direct access to the search engine can be used for malicious purposes, Relevanssi Live Ajax Search filters which query parameters it passes from the user to the query engine. If it looks like your query parameters are not being passed to the query engine, you can use the `relevanssi_live_search_query_args` filter hook to adjust the parameters.
+
+By default, `meta_query`, `date_query` and `tax_query` cannot be set directly from query parameters. These need to be set from code. You can use other methods, such as simple date parameters, individual taxonomy term parameters (for example `cat`, `tag`) and `meta_field`. Custom taxonomy parameters must be added with the `relevanssi_live_search_query_args` filter hook.
+
+All custom field parameters go through an allowlist. Any custom fields that are not on the allowlist cannot be used for querying. This is to prevent blind oracle attacks which can be used to read secrets from the custom fields. To avoid breaking existing search setups, the allowlist has all visible custom fields in the posts at the moment the plugin first runs. Any other custom fields you want to make available must be added to the allowlist with the `relevanssi_live_search_meta_field_allowlist` filter hook. You can also use this hook to remove custom fields from the default allowlist.
 
 = This plugin is on GitHub =
 
@@ -85,6 +93,12 @@ For some reason, the combination of Relevanssi Live Ajax Search, Relevanssi and 
 This will make Relevanssi Live Ajax Search use a different method of fetching the results. This method is compatible with WPML. This method uses the `search-results-query.php` template instead of the default `search-results.php` template in Relevanssi Live Ajax Search, so take note if you want to customize the template to use the right base template for your customization.
 
 == Changelog ==
+= 2.7 =
+* Major security update: This update stops a serious SQL injection attack that could be used to read any data from your database.
+* Changed behavior: Query parameters are no longer directly passed to the search, but are instead allowlisted. You can no longer use meta_query and date_query directly; those need to be set in code with the `relevanssi_live_search_query_args` hook.
+* Changed behavior: The `relevanssi_live_search_query_args` filter hook has a new second parameter which has the original, unfiltered query arguments.
+* New feature: New filter hook `relevanssi_live_search_meta_field_allowlist` filters a list of custom field names that are allowed for filtering. To avoid breaking existing searches that use custom field filtering, the default allowlist includes all public custom fields available when the plugin first runs after the update. After that, you need to manually adjust the allowlist.
+
 = 2.6 =
 * Security update: This plugin could be used for blind oracle attacks to find out information on private posts. This has been blocked.
 * New feature: Post type, post ID and term ID are now added to the results template as data attributes for better CSS targeting. Contributor: Marco Almeida.
@@ -92,5 +106,5 @@ This will make Relevanssi Live Ajax Search use a different method of fetching th
 * New feature: Action hooks `relevanssi_live_search_before_result`, `relevanssi_live_search_before_result_link`, `relevanssi_live_search_before_result_title`, `relevanssi_live_search_after_result_title`, `relevanssi_live_search_after_result_link`, `relevanssi_live_search_after_result` allow you to inject content to the search results without modifying the template. Contributor: Marco Almeida.
 
 == Upgrade Notice ==
-= 2.6 =
-* Security update to tighten privacy, new filter hooks.
+= 2.7 =
+* Major security update to stop a SQL injection.
