@@ -123,9 +123,13 @@ class Relevanssi_Live_Search_Client extends Relevanssi_Live_Search {
 		}
 		if ( isset( $args['meta_key'] ) ) {
 			if ( in_array( $args['meta_key'], $meta_field_allowlist, true ) ) {
-				$search_args['meta_key']     = $args['meta_key'];
-				$search_args['meta_value']   = $args['meta_value'] ?? '';
-				$search_args['meta_compare'] = $args['meta_compare'] ?? '';
+				$search_args['meta_key'] = $args['meta_key'];
+				if ( isset( $args['meta_value'] ) ) {
+					$search_args['meta_value'] = $args['meta_value'];
+				}
+				if ( isset( $args['meta_compare'] ) ) {
+					$search_args['meta_compare'] = $args['meta_compare'];
+				}
 			}
 		}
 
