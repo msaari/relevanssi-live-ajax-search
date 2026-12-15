@@ -5,12 +5,12 @@
  * Description: Enhance your search forms with live search.
  * Version: 2.6
  * Requires PHP: 7.0
- * Author: Mikko Saari
- * Author URI: https://www.mikkosaari.fi/
+ * Author: eurodata comesio solutions GmbH
+ * Author URI: https://www.relevanssi.com/
  * Text Domain: relevanssi-live-ajax-search
  *
  * @package Relevanssi Live Ajax Search
- * @author  Mikko Saari
+ * @author  eurodata comesio solutions GmbH
  * @license https://wordpress.org/about/gpl/ GNU General Public License
  * @see     https://www.relevanssi.com/live-ajax-search/
  */
@@ -33,7 +33,7 @@
 	SearchWP Live Ajax Search plugin by SearchWP, LLC. Copyright for the
 	original code is 2014-2020 SearchWP, LLC.
 
-	Copyright 2026 Mikko Saari (email: mikko@mikkosaari.fi)
+	Copyright 2026 eurodata comesio solutions GmbH (email: hello@relevanssi.com)
 */
 
 // Exit if accessed directly.
