@@ -3,7 +3,7 @@
  * Plugin Name: Relevanssi Live Ajax Search
  * Plugin URI: https://www.relevanssi.com/live-ajax-search/
  * Description: Enhance your search forms with live search.
- * Version: 2.6
+ * Version: 2.7
  * Requires PHP: 7.0
  * Author: eurodata comesio solutions GmbH
  * Author URI: https://www.relevanssi.com/

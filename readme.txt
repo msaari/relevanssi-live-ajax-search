@@ -2,7 +2,7 @@
 Contributors: msaari
 Tags: search, live, ajax
 Requires at least: 4.9
-Tested up to: 7.0
+Tested up to: 7.2
 Stable tag: 2.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -95,6 +95,7 @@ This will make Relevanssi Live Ajax Search use a different method of fetching th
 == Changelog ==
 = 2.7 =
 * Major security update: This update stops a serious SQL injection attack that could be used to read any data from your database.
+* Security update: Blind oracle attacks against sensitive information in custom fields are stopped. Make sure any sensitive visible custom fields are not included in the allowlist.
 * Changed behavior: Query parameters are no longer directly passed to the search, but are instead allowlisted. You can no longer use meta_query and date_query directly; those need to be set in code with the `relevanssi_live_search_query_args` hook.
 * Changed behavior: The `relevanssi_live_search_query_args` filter hook has a new second parameter which has the original, unfiltered query arguments.
 * Changed behavior: If Relevanssi is not used, post type parameter is restricted to public post types.
